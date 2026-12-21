@@ -1,0 +1,41 @@
+name: Cypress UI tests
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install terminal and screen capture tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xterm imagemagick xvfb
+      - name: Run Cypress inside a terminal and capture the summary
+        run: |
+          mkdir -p evidence
+          xvfb-run -a -s "-screen 0 1440x900x24" bash <<'RUN'
+          set -eu
+          xterm -hold -geometry 118x30 -fa 'DejaVu Sans Mono' -fs 13 -bg '#101722' -fg white -e bash -c 'set -o pipefail; npm test 2>&1 | tee evidence/run.log; echo $? > evidence/status' &
+          terminal=$!
+          until test -s evidence/status; do
+            kill -0 "$terminal" || exit 1
+            sleep 1
+          done
+          sleep 1
+          import -window root -trim +repage evidence/terminal.png
+          exit "$(cat evidence/status)"
+          RUN
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cypress-results
+          path: |
+            evidence/
+            cypress/screenshots/

@@ -1,0 +1,1 @@
+{"name":"cypress-ui-tests","version":"1.0.0","private":true,"scripts":{"test":"cypress run","cy:open":"cypress open"},"devDependencies":{"cypress":"^15.21.2"}}

@@ -1,0 +1,5 @@
+node_modules/
+.local/
+cypress/screenshots/
+cypress/videos/
+cypress.env.json
